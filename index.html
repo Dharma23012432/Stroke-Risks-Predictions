@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Heart Stroke Prediction</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>STROKE RISK FORECASTING</h1>
+
+    <form id="predictForm">
+    Gender: <input type="text" id="gender" name="gender" value="Male"><br><br>
+    Age: <input type="number" id="age" name="age" value="45"><br><br>
+    Hypertension (0/1): <input type="number" id="hypertension" name="hypertension" value="0"><br><br>
+    Heart Disease (0/1): <input type="number" id="heart_disease" name="heart_disease" value="0"><br><br>
+    Ever Married (Yes/No): <input type="text" id="ever_married" name="ever_married" value="Yes"><br><br>
+    Work Type: <input type="text" id="work_type" name="work_type" value="Private"><br><br>
+    Residence Type: <input type="text" id="Residence_type" name="Residence_type" value="Urban"><br><br>
+    Avg Glucose Level: <input type="number" step="0.1" id="avg_glucose_level" name="avg_glucose_level" value="100.5"><br><br>
+    BMI: <input type="number" step="0.1" id="bmi" name="bmi" value="25.0"><br><br>
+    Smoking Status: <input type="text" id="smoking_status" name="smoking_status" value="never smoked"><br><br>
+
+    <button type="submit">Predict</button>
+  </form>
+
+    <div id="result"></div>
+  </div>
+  <script>
+    document.getElementById("predictForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      // collect form data
+      const formData = {
+        gender: document.getElementById("gender").value,
+        age: parseFloat(document.getElementById("age").value),
+        hypertension: parseInt(document.getElementById("hypertension").value),
+        heart_disease: parseInt(document.getElementById("heart_disease").value),
+        ever_married: document.getElementById("ever_married").value,
+        work_type: document.getElementById("work_type").value,
+        Residence_type: document.getElementById("Residence_type").value,
+        avg_glucose_level: parseFloat(document.getElementById("avg_glucose_level").value),
+        bmi: parseFloat(document.getElementById("bmi").value),
+        smoking_status: document.getElementById("smoking_status").value
+      };
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData)
+        });
+
+        const data = await response.json();
+
+        // Create styled result box using CSS classes
+        const resultBox = document.createElement("div");
+        resultBox.className = `result-box ${data.risk_level.toLowerCase()}`;
+        resultBox.innerHTML = `<div class="result-line">Risk Level: ${data.risk_level}</div><div class="result-line">Probability: ${data.probability.toFixed(2)}%</div>`;
+
+        const resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = ""; // clear previous results
+        resultDiv.appendChild(resultBox);
+
+      } catch (error) {
+        console.error("Error:", error);
+        alert("Failed to connect to backend");
+      }
+    });
+  </script>
+</body>
+</html>
